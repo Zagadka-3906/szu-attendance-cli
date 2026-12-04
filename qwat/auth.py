@@ -35,15 +35,19 @@ AES_CHARS = "ABCDEFGHJKMNPQRSTWXYZabcdefhijkmnprstwxyz2345678"
 def get_fingerprint(path: Path = FP_FILE) -> str:
     """站点用 MD5 混出设备指纹写进 cookie MULTIFACTOR_BROWSER_FINGERPRINT。
 
-    服务端靠它识别「可信设备」。我们生成一个稳定值并持久化，
-    这样每次请求都带同一个指纹，「信任此设备」才能真正落地。
+    实测站点生成的是 **32 位大写十六进制**（例：2737DAE3CDEA30D8A1744702C54D1B81），
+    所以这里也用大写，避免出现「格式和真机不一样」这种白送的识别特征。
+    想要一个真正由浏览器算出来的指纹，跑 scripts/gen_fingerprint.py。
+
+    服务端靠它识别「可信设备」。稳定持久化，每次请求带同一个值，
+    「信任此设备」才能真正落地。
     """
     import uuid
     if path.exists():
         v = path.read_text("utf-8").strip()
         if v:
             return v
-    fp = uuid.uuid4().hex
+    fp = uuid.uuid4().hex.upper()
     path.write_text(fp, "utf-8")
     return fp
 
