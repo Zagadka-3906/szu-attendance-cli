@@ -1,0 +1,11 @@
+#!/bin/sh
+# Git commit-msg 钩子入口：交给 Python 做中文校验。
+# 兼容 Linux（python3）与 Windows Git Bash（python）。
+here=$(dirname "$0")
+for py in python3 python; do
+    if command -v "$py" >/dev/null 2>&1; then
+        exec "$py" "$here/commit_msg.py" "$1"
+    fi
+done
+echo "找不到 python，跳过提交信息校验" >&2
+exit 0
